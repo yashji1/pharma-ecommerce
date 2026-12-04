@@ -1,8 +1,8 @@
 import { FiArrowRight, FiShield } from "react-icons/fi";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
+import HeroShowcase from "./HeroShowcase";
 import { companyInfo, highlights } from "../../data/companyInfo";
-import heroDoctor from "../../assets/images/site/hero-doctor-patients.png";
 
 export default function Hero() {
   return (
@@ -12,17 +12,26 @@ export default function Hero() {
 
       <Container className="relative grid grid-cols-1 items-center gap-12 py-20 sm:py-28 lg:grid-cols-2">
         <div className="flex flex-col items-start gap-6 text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
+          <span className="inline-flex animate-fade-in-up items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
             <FiShield className="h-4 w-4" />
             Trusted Since {companyInfo.foundedYear}
           </span>
-          <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+          <h1
+            className="animate-fade-in-up text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl"
+            style={{ animationDelay: "0.1s" }}
+          >
             {companyInfo.fullName}
           </h1>
-          <p className="max-w-lg text-lg text-slate-200 sm:text-xl">
+          <p
+            className="max-w-lg animate-fade-in-up text-lg text-slate-200 sm:text-xl"
+            style={{ animationDelay: "0.2s" }}
+          >
             {companyInfo.tagline}
           </p>
-          <div className="flex flex-wrap gap-4 pt-2">
+          <div
+            className="flex flex-wrap animate-fade-in-up gap-4 pt-2"
+            style={{ animationDelay: "0.3s" }}
+          >
             <Button to="/products" size="lg">
               Explore Products <FiArrowRight className="h-5 w-5" />
             </Button>
@@ -31,7 +40,10 @@ export default function Hero() {
             </Button>
           </div>
 
-          <div className="mt-8 grid w-full grid-cols-2 gap-6 border-t border-white/10 pt-8 sm:grid-cols-4">
+          <div
+            className="mt-8 grid w-full animate-fade-in-up grid-cols-2 gap-6 border-t border-white/10 pt-8 sm:grid-cols-4"
+            style={{ animationDelay: "0.4s" }}
+          >
             {highlights.map((item) => (
               <div key={item.label}>
                 <p className="text-2xl font-bold text-white">{item.value}</p>
@@ -44,24 +56,7 @@ export default function Hero() {
         </div>
 
         <div className="relative hidden lg:block">
-          <div className="aspect-square w-full rounded-3xl bg-white/5 p-8 backdrop-blur-sm ring-1 ring-white/10">
-            <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden rounded-2xl bg-gradient-to-b from-white/95 to-teal-50 shadow-2xl">
-              <img
-                src={heroDoctor}
-                alt="Doctor reviewing patient care"
-                className="h-[85%] w-auto object-contain object-bottom"
-              />
-              <div className="w-full bg-white/95 px-6 py-5 text-center">
-                <h3 className="text-xl font-bold text-slate-900">
-                  Quality You Can Trust
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  Pharmaceutical products manufactured under strict quality
-                  control, delivered with care.
-                </p>
-              </div>
-            </div>
-          </div>
+          <HeroShowcase />
         </div>
       </Container>
     </section>
