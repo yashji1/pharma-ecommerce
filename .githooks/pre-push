@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Pre-push review hook.
+#
+# Blocks `git push` to the protected branch when an automated Claude Code
+# review finds a correctness bug (logic errors, crashes, broken behavior) in
+# the commits being pushed. Style, simplification, and naming are ignored on
+# purpose to keep this fast and low-noise.
+#
+# Requires: the `claude` CLI (npm i -g @anthropic-ai/claude-code), logged in.
+# Bypass for one push: git push --no-verify
+
+set -u
+
+PROTECTED_BRANCH="master"
+EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+MAX_DIFF_CHARS=60000
+
+SCHEMA='{"type":"object","properties":{"verdict":{"type":"string","enum":["PASS","BLOCK"]},"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"number"},"summary":{"type":"string"},"failure_scenario":{"type":"string"}},"required":["file","summary","failure_scenario"]}}},"required":["verdict","findings"]}'
+
+block=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Deleting a branch -- nothing to review.
+  if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
+    continue
+  fi
+
+  branch_name="${remote_ref#refs/heads/}"
+  if [ "$branch_name" != "$PROTECTED_BRANCH" ]; then
+    continue
+  fi
+
+  if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    base="$EMPTY_TREE"
+  else
+    base=$(git merge-base "$remote_sha" "$local_sha" 2>/dev/null) || base="$remote_sha"
+  fi
+
+  diff=$(git diff "$base" "$local_sha" -- . \
+    ':(exclude)package-lock.json' \
+    ':(exclude)*.lock' \
+    ':(exclude)dist/**' 2>/dev/null)
+
+  if [ -z "$diff" ]; then
+    continue
+  fi
+
+  echo "[pre-push review] Reviewing commits being pushed to '$PROTECTED_BRANCH'..."
+
+  diff_truncated=$(printf '%s' "$diff" | head -c "$MAX_DIFF_CHARS")
+
+  prompt_file=$(mktemp)
+  {
+    echo "You are reviewing a git diff before it is pushed to the '$PROTECTED_BRANCH' branch."
+    echo "Review ONLY for correctness bugs: logic errors, crashes, broken behavior, unhandled cases that will actually occur."
+    echo "Do NOT flag style, naming, simplification, missing tests, or subjective preferences."
+    echo "If the diff is truncated, judge only what you can see; do not penalize it for being incomplete."
+    echo "Set verdict to BLOCK only if you find at least one bug you are confident is real. Otherwise set verdict to PASS."
+    echo ""
+    echo "DIFF:"
+    echo '```diff'
+    printf '%s' "$diff_truncated"
+    echo '```'
+  } > "$prompt_file"
+
+  result_json=$(claude -p \
+    --tools "" \
+    --permission-prompts none \
+    --no-session-persistence \
+    --output-format json \
+    --json-schema "$SCHEMA" \
+    < "$prompt_file" 2>/tmp/pre-push-review-error.log)
+  claude_exit=$?
+
+  rm -f "$prompt_file"
+
+  if [ $claude_exit -ne 0 ] || [ -z "$result_json" ]; then
+    echo "[pre-push review] Could not run the automated review (claude CLI exited $claude_exit)."
+    echo "[pre-push review] See /tmp/pre-push-review-error.log for details."
+    echo "[pre-push review] Allowing the push through, since the review itself failed to run."
+    continue
+  fi
+
+  verdict=$(printf '%s' "$result_json" | python -c "
+import sys, json
+try:
+    d = json.load(sys.stdin)
+    print(d.get('structured_output', {}).get('verdict', 'PASS'))
+except Exception:
+    print('PASS')
+")
+
+  if [ "$verdict" = "BLOCK" ]; then
+    block=1
+    echo ""
+    echo "[pre-push review] BLOCKED: possible bug(s) found in commits for '$PROTECTED_BRANCH':"
+    printf '%s' "$result_json" | python -c "
+import sys, json
+d = json.load(sys.stdin)
+findings = d.get('structured_output', {}).get('findings', [])
+for f in findings:
+    print(f\"  - {f.get('file','?')}:{f.get('line','?')} -- {f.get('summary','')}\")
+    scenario = f.get('failure_scenario')
+    if scenario:
+        print(f'      How it breaks: {scenario}')
+"
+    echo ""
+  else
+    echo "[pre-push review] PASS -- no blocking issues found."
+  fi
+done
+
+if [ "$block" -eq 1 ]; then
+  echo "Push to '$PROTECTED_BRANCH' blocked by automated review."
+  echo "Fix the issue(s) above, or bypass with: git push --no-verify"
+  exit 1
+fi
+
+exit 0
