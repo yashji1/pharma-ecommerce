@@ -106,7 +106,7 @@ export default function Footer() {
           <p>
             &copy; {year} {companyInfo.fullName}. All rights reserved.
           </p>
-          <p>Designed with care for better health.</p>
+          <p>Designed with care for better health. Powered by Vercel.</p>
         </Container>
       </div>
     </footer>
