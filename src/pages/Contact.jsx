@@ -5,6 +5,7 @@ import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
+import Reveal from "../components/ui/Reveal";
 import { companyInfo } from "../data/companyInfo";
 
 export default function Contact() {
@@ -25,7 +26,7 @@ export default function Contact() {
 
       <section className="py-20">
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-          <div className="flex flex-col gap-6 lg:col-span-1">
+          <Reveal x={-24} y={0} className="flex flex-col gap-6 lg:col-span-1">
             <Card className="flex items-start gap-4">
               <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                 <FiMapPin className="h-5 w-5" />
@@ -85,9 +86,10 @@ export default function Contact() {
                 </ul>
               </div>
             </Card>
-          </div>
+          </Reveal>
 
-          <Card className="lg:col-span-2" hover={false}>
+          <Reveal x={24} y={0} delay={0.1} as="div" className="lg:col-span-2">
+          <Card hover={false}>
             {submitted ? (
               <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-50 text-teal-700">
@@ -137,6 +139,7 @@ export default function Contact() {
               </form>
             )}
           </Card>
+          </Reveal>
         </Container>
       </section>
     </>

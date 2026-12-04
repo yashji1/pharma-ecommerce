@@ -26,7 +26,7 @@ export default function Button({
   className = "",
   ...rest
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-200 outline-offset-2 ${variants[variant]} ${sizes[size]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 outline-offset-2 hover:scale-[1.03] active:scale-95 ${variants[variant]} ${sizes[size]} ${className}`;
 
   if (to) {
     return (

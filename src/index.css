@@ -61,3 +61,17 @@ body {
 .animate-fade-in-up {
   animation: fade-in-up 0.7s ease-out both;
 }
+
+@keyframes slow-zoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-slow-zoom {
+  animation: slow-zoom 10s ease-in-out infinite;
+}

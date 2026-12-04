@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { FiMenu, FiX, FiPhoneCall } from "react-icons/fi";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
@@ -24,8 +25,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur">
       <Container className="flex h-18 items-center justify-between py-4">
-        <NavLink to="/" className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white">
+        <NavLink to="/" className="group flex items-center gap-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
             U
           </span>
           <span className="text-lg font-bold tracking-tight text-slate-900">
@@ -64,25 +65,33 @@ export default function Header() {
         </button>
       </Container>
 
-      {isOpen && (
-        <div className="border-t border-slate-100 bg-white md:hidden">
-          <Container className="flex flex-col gap-4 py-6">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={linkClasses}
-                onClick={() => setIsOpen(false)}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            <Button to="/contact" size="sm" onClick={() => setIsOpen(false)}>
-              Contact Us
-            </Button>
-          </Container>
-        </div>
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="overflow-hidden border-t border-slate-100 bg-white md:hidden"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+          >
+            <Container className="flex flex-col gap-4 py-6">
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  className={linkClasses}
+                  onClick={() => setIsOpen(false)}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+              <Button to="/contact" size="sm" onClick={() => setIsOpen(false)}>
+                Contact Us
+              </Button>
+            </Container>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

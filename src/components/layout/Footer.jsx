@@ -27,7 +27,7 @@ export default function Footer() {
               href={companyInfo.social.facebook}
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 transition-colors hover:bg-teal-700"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 transition-all duration-300 hover:bg-teal-700 hover:scale-110 hover:-translate-y-0.5"
               aria-label="Facebook"
             >
               <FiFacebook className="h-4 w-4" />
@@ -36,7 +36,7 @@ export default function Footer() {
               href={companyInfo.social.instagram}
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 transition-colors hover:bg-teal-700"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 transition-all duration-300 hover:bg-teal-700 hover:scale-110 hover:-translate-y-0.5"
               aria-label="Instagram"
             >
               <FiInstagram className="h-4 w-4" />

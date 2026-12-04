@@ -3,6 +3,7 @@ import PageHero from "../components/sections/PageHero";
 import CoreValues from "../components/sections/CoreValues";
 import SupportBanner from "../components/sections/SupportBanner";
 import Container from "../components/ui/Container";
+import Reveal from "../components/ui/Reveal";
 import { companyInfo, highlights } from "../data/companyInfo";
 
 const commitments = [
@@ -23,7 +24,7 @@ export default function About() {
 
       <section className="py-20">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <div className="flex flex-col gap-5">
+          <Reveal x={-24} y={0} className="flex flex-col gap-5">
             <h2 className="text-3xl font-bold text-slate-900">Our Story</h2>
             <p className="text-base leading-relaxed text-slate-600">
               {companyInfo.description}
@@ -42,19 +43,20 @@ export default function About() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-2 gap-6">
-            {highlights.map((item) => (
-              <div
+            {highlights.map((item, index) => (
+              <Reveal
                 key={item.label}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-slate-50 p-8 text-center"
+                delay={index * 0.08}
+                className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-slate-50 p-8 text-center transition-transform duration-300 hover:-translate-y-1 hover:shadow-md"
               >
                 <p className="text-3xl font-bold text-teal-700">{item.value}</p>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {item.label}
                 </p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </Container>
