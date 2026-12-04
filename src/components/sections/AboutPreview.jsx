@@ -4,6 +4,7 @@ import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import { companyInfo } from "../../data/companyInfo";
 import medicineBottle from "../../assets/images/site/medicine-bottle-pills.png";
+import laLaCapsules from "../../assets/images/products/la-la-capsules.png";
 
 const points = [
   "Registered pharmaceutical supplier since 2016",
@@ -15,20 +16,31 @@ const points = [
 export default function AboutPreview() {
   return (
     <section className="py-20">
-      <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-        <div className="relative">
-          <div className="aspect-[4/3] rounded-3xl bg-gradient-to-br from-teal-50 to-slate-100 p-8 ring-1 ring-slate-100">
-            <div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-teal-200 p-4 text-center">
-              <img
-                src={medicineBottle}
-                alt="Pharmaceutical tablets and capsules"
-                className="h-32 w-auto object-contain sm:h-40"
-              />
-              <p className="px-6 text-sm text-slate-500">
-                Serving patients and healthcare partners with reliable
-                pharmaceutical products.
-              </p>
-            </div>
+      <Container className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
+        <div className="relative pb-10 pl-6 pr-4 pt-4 sm:pl-10">
+          <div
+            className="pointer-events-none absolute -left-2 -top-2 h-40 w-40 opacity-60 sm:h-48 sm:w-48"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle, rgb(20 184 166 / 0.35) 1.5px, transparent 1.5px)",
+              backgroundSize: "14px 14px",
+            }}
+          />
+
+          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50 ring-1 ring-slate-100">
+            <img
+              src={laLaCapsules}
+              alt="USK Pharma product packaging"
+              className="h-full w-full object-contain p-6"
+            />
+          </div>
+
+          <div className="absolute -bottom-2 -right-2 w-36 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl sm:-right-6 sm:w-48">
+            <img
+              src={medicineBottle}
+              alt="Pharmaceutical tablets and capsules"
+              className="aspect-square w-full object-contain p-3"
+            />
           </div>
         </div>
 

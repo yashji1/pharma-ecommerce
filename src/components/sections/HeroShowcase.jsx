@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { FiShield, FiClock, FiCheckCircle } from "react-icons/fi";
+import { FiBox } from "react-icons/fi";
 import { products } from "../../data/products";
+import { companyInfo } from "../../data/companyInfo";
 
 const SLIDE_DURATION = 3200;
 
@@ -20,75 +21,58 @@ export default function HeroShowcase() {
   if (slides.length === 0) return null;
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-md">
-      <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-white/10 blur-2xl animate-blob-pulse" />
+    <div className="relative mx-auto flex h-[22rem] w-full max-w-md items-center justify-center sm:h-[26rem]">
+      <div className="absolute -left-2 -top-2 h-16 w-16 animate-[spin_18s_linear_infinite] rounded-full border-2 border-dashed border-teal-300/70 sm:-left-6 sm:-top-6 sm:h-20 sm:w-20" />
+      <div className="absolute -right-2 bottom-8 h-10 w-10 rounded-full border-2 border-dashed border-teal-200" />
 
-      <div className="flex h-full w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-white/10">
-        <div className="relative flex-1 bg-gradient-to-br from-slate-50 to-teal-50">
+      <div className="relative flex h-72 w-72 items-center justify-center rounded-full bg-gradient-to-br from-teal-400 via-teal-500 to-teal-700 shadow-xl sm:h-80 sm:w-80">
+        <div className="relative flex h-[82%] w-[82%] items-center justify-center overflow-hidden rounded-full bg-white/95">
           {slides.map((slide, index) => (
             <img
               key={slide.id}
               src={slide.image}
               alt={slide.name}
-              className={`absolute inset-0 h-full w-full object-contain p-10 transition-all duration-700 ease-out ${
+              className={`absolute h-full w-full object-contain p-8 transition-all duration-700 ease-out ${
                 index === active
                   ? "scale-100 opacity-100"
-                  : "scale-95 opacity-0"
+                  : "scale-90 opacity-0"
               }`}
             />
           ))}
-
-          <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-teal-700 shadow-sm">
-            <FiCheckCircle className="h-3.5 w-3.5" />
-            Quality Assured
-          </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-white px-6 py-5">
-          <div>
-            <p className="text-sm font-bold text-slate-900 transition-all duration-500">
-              {slides[active].name}
-            </p>
-            <p className="text-xs text-slate-500">{slides[active].category}</p>
-          </div>
-          <div className="flex gap-1.5">
-            {slides.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setActive(index)}
-                aria-label={`Show ${slide.name}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  index === active ? "w-6 bg-teal-600" : "w-1.5 bg-slate-200"
-                }`}
-              />
-            ))}
-          </div>
+        <div className="absolute bottom-4 flex gap-1.5">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => setActive(index)}
+              aria-label={`Show ${slide.name}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                index === active ? "w-5 bg-white" : "w-1.5 bg-white/50"
+              }`}
+            />
+          ))}
         </div>
       </div>
 
-      <div className="absolute -left-6 top-10 animate-float rounded-2xl bg-white px-4 py-3 shadow-lg ring-1 ring-slate-100">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-            <FiShield className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-xs font-bold text-slate-900">GMP Certified</p>
-            <p className="text-[11px] text-slate-500">Trusted Quality</p>
-          </div>
+      <div className="absolute -left-4 bottom-6 flex animate-float items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg ring-1 ring-slate-100 sm:-left-10">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+          <FiBox className="h-5 w-5" />
+        </span>
+        <div className="leading-tight">
+          <p className="text-sm font-bold text-slate-900">30+ Products</p>
+          <p className="text-[11px] text-slate-500">Across categories</p>
         </div>
       </div>
 
-      <div className="absolute -right-5 bottom-8 animate-float-delayed rounded-2xl bg-white px-4 py-3 shadow-lg ring-1 ring-slate-100">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-            <FiClock className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-xs font-bold text-slate-900">24x7</p>
-            <p className="text-[11px] text-slate-500">Support</p>
-          </div>
-        </div>
+      <div className="absolute -right-1 top-6 flex h-24 w-24 animate-float-delayed flex-col items-center justify-center rounded-full bg-slate-900 text-center text-white shadow-lg sm:-right-4">
+        <p className="text-xl font-bold leading-none">
+          {companyInfo.foundedYear}
+        </p>
+        <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-300">
+          Founded
+        </p>
       </div>
     </div>
   );
