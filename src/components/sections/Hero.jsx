@@ -2,6 +2,7 @@ import { FiArrowRight, FiShield } from "react-icons/fi";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 import { companyInfo, highlights } from "../../data/companyInfo";
+import heroDoctor from "../../assets/images/site/hero-doctor-patients.png";
 
 export default function Hero() {
   return (
@@ -43,18 +44,22 @@ export default function Hero() {
         </div>
 
         <div className="relative hidden lg:block">
-          <div className="aspect-square w-full rounded-3xl bg-white/5 p-10 backdrop-blur-sm ring-1 ring-white/10">
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-2xl bg-white/95 p-10 text-center shadow-2xl">
-              <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-teal-700 text-3xl font-bold text-white">
-                U
-              </span>
-              <h3 className="text-xl font-bold text-slate-900">
-                Quality You Can Trust
-              </h3>
-              <p className="text-sm text-slate-500">
-                Pharmaceutical products manufactured under strict quality
-                control, delivered with care.
-              </p>
+          <div className="aspect-square w-full rounded-3xl bg-white/5 p-8 backdrop-blur-sm ring-1 ring-white/10">
+            <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden rounded-2xl bg-gradient-to-b from-white/95 to-teal-50 shadow-2xl">
+              <img
+                src={heroDoctor}
+                alt="Doctor reviewing patient care"
+                className="h-[85%] w-auto object-contain object-bottom"
+              />
+              <div className="w-full bg-white/95 px-6 py-5 text-center">
+                <h3 className="text-xl font-bold text-slate-900">
+                  Quality You Can Trust
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Pharmaceutical products manufactured under strict quality
+                  control, delivered with care.
+                </p>
+              </div>
             </div>
           </div>
         </div>

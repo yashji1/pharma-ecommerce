@@ -3,6 +3,7 @@ import Container from "../ui/Container";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import { companyInfo } from "../../data/companyInfo";
+import medicineBottle from "../../assets/images/site/medicine-bottle-pills.png";
 
 const points = [
   "Registered pharmaceutical supplier since 2016",
@@ -17,10 +18,12 @@ export default function AboutPreview() {
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
         <div className="relative">
           <div className="aspect-[4/3] rounded-3xl bg-gradient-to-br from-teal-50 to-slate-100 p-8 ring-1 ring-slate-100">
-            <div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-teal-200 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-700 text-2xl font-bold text-white">
-                U
-              </span>
+            <div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-teal-200 p-4 text-center">
+              <img
+                src={medicineBottle}
+                alt="Pharmaceutical tablets and capsules"
+                className="h-32 w-auto object-contain sm:h-40"
+              />
               <p className="px-6 text-sm text-slate-500">
                 Serving patients and healthcare partners with reliable
                 pharmaceutical products.
