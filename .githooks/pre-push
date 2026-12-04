@@ -83,12 +83,16 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
   verdict=$(printf '%s' "$result_json" | python -c "
 import sys, json
-try:
-    d = json.load(sys.stdin)
-    print(d.get('structured_output', {}).get('verdict', 'PASS'))
-except Exception:
-    print('PASS')
-")
+d = json.load(sys.stdin)
+print(d['structured_output']['verdict'])
+" 2>/tmp/pre-push-review-error.log)
+  parse_exit=$?
+
+  if [ $parse_exit -ne 0 ] || [ -z "$verdict" ]; then
+    echo "[pre-push review] Could not parse the review result (is 'python' on PATH? see /tmp/pre-push-review-error.log)."
+    echo "[pre-push review] Allowing the push through, since the review result could not be read."
+    continue
+  fi
 
   if [ "$verdict" = "BLOCK" ]; then
     block=1
