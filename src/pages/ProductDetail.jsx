@@ -4,6 +4,7 @@ import Container from "../components/ui/Container";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import ProductCard from "../components/ui/ProductCard";
+import CategoryIcon from "../components/ui/CategoryIcon";
 import { products } from "../data/products";
 import { companyInfo } from "../data/companyInfo";
 
@@ -40,10 +41,16 @@ export default function ProductDetail() {
         </Link>
 
         <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <div className="flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br from-teal-50 to-slate-100 ring-1 ring-slate-100">
-            <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-teal-700 text-4xl font-bold text-white">
-              {product.name.charAt(0)}
-            </span>
+          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-teal-50 to-slate-100 ring-1 ring-slate-100">
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={product.name}
+                className="h-full w-full object-contain p-8"
+              />
+            ) : (
+              <CategoryIcon category={product.category} className="h-28 w-28 text-teal-600/70" />
+            )}
           </div>
 
           <div className="flex flex-col items-start gap-4">
