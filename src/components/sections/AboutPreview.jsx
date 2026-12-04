@@ -5,7 +5,7 @@ import Button from "../ui/Button";
 import Reveal from "../ui/Reveal";
 import { companyInfo } from "../../data/companyInfo";
 import medicineBottle from "../../assets/images/site/medicine-bottle-pills.png";
-import doctorPortrait from "../../assets/images/site/doctor-portrait.jpg";
+import aboutImage from "../../assets/images/site/medical-desk-tech.jpg";
 
 const points = [
   "Registered pharmaceutical supplier since 2016",
@@ -30,8 +30,8 @@ export default function AboutPreview() {
 
           <div className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50 ring-1 ring-slate-100">
             <img
-              src={doctorPortrait}
-              alt="USK Pharma healthcare professional"
+              src={aboutImage}
+              alt="Healthcare technology and pharmaceutical care"
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </div>
