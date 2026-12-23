@@ -2,6 +2,6 @@ export const navLinks = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "Products", path: "/products" },
-  { label: "Dashboard", path: "/dashboard" },
+  { label: "Find Us", path: "/find-us" },
   { label: "Contact", path: "/contact" },
 ];

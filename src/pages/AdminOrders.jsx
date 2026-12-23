@@ -1,41 +1,37 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiLogOut, FiRefreshCw } from "react-icons/fi";
+import { useOutletContext } from "react-router-dom";
+import { FiRefreshCw } from "react-icons/fi";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
-import Input from "../components/ui/Input";
 import OrderStatusBadge from "../components/ui/OrderStatusBadge";
 import { api } from "../api/client";
 import { formatPaise } from "../../shared/pricing.js";
 
-const KEY_STORAGE = "usk-admin-key";
 const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
 
 export default function AdminOrders() {
-  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(KEY_STORAGE) ?? "");
+  const { adminKey, signOut } = useOutletContext();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
-  const load = useCallback(async (key) => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      setOrders(await api.listOrders(key));
+      setOrders(await api.listOrders(adminKey));
     } catch (err) {
+      if (err.status === 401) return signOut();
       setError(err.message);
-      if (err.status === 401) {
-        sessionStorage.removeItem(KEY_STORAGE);
-        setAdminKey("");
-      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [adminKey, signOut]);
 
   useEffect(() => {
-    if (adminKey) load(adminKey);
-  }, [adminKey, load]);
+    load();
+  }, [load]);
 
   async function changeStatus(order, status) {
     if (status === "cancelled" && !window.confirm(`Cancel ${order.orderNumber}? Items go back into stock. This can't be undone.`)) {
@@ -53,31 +49,8 @@ export default function AdminOrders() {
     }
   }
 
-  if (!adminKey) {
-    return (
-      <Container className="max-w-md py-24">
-        <h1 className="text-2xl font-bold text-slate-900">Admin · Orders</h1>
-        <p className="mt-1 text-sm text-slate-500">Enter the admin key to view orders.</p>
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-        <form
-          className="mt-6 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const key = String(new FormData(e.currentTarget).get("key") ?? "").trim();
-            if (!key) return;
-            sessionStorage.setItem(KEY_STORAGE, key);
-            setAdminKey(key);
-          }}
-        >
-          <Input label="Admin key" name="key" type="password" autoComplete="off" />
-          <Button type="submit" className="w-full">View orders</Button>
-        </form>
-      </Container>
-    );
-  }
-
   return (
-    <section className="py-12">
+    <section className="py-10">
       <Container>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -86,22 +59,9 @@ export default function AdminOrders() {
               {orders ? `${orders.length} most recent` : "Loading…"}
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => load(adminKey)} disabled={loading}>
-              <FiRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                sessionStorage.removeItem(KEY_STORAGE);
-                setAdminKey("");
-                setOrders(null);
-              }}
-            >
-              <FiLogOut className="h-4 w-4" /> Sign out
-            </Button>
-          </div>
+          <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
+            <FiRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </Button>
         </div>
 
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}

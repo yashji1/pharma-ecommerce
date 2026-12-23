@@ -106,7 +106,12 @@ export default function Footer() {
           <p>
             &copy; {year} {companyInfo.fullName}. All rights reserved.
           </p>
-          <p>Designed with care for better health. Powered by Vercel.</p>
+          <p>
+            Owner: {companyInfo.owner.name} ·{" "}
+            <a href="/admin" className="transition-colors hover:text-teal-400">
+              Admin
+            </a>
+          </p>
         </Container>
       </div>
     </footer>

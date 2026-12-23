@@ -3,6 +3,7 @@ export const companyInfo = {
   fullName: "USK PHARMA",
   tagline: "We help you feel better as we pray for the best.",
   foundedYear: 2016,
+  owner: { name: "Hirdesh Sharma", role: "Owner" },
   description:
     "USK Pharma is a trusted pharmaceutical supplier based in Indore, Madhya Pradesh, serving customers with a growing range of quality tablets, capsules, syrups and suspensions since 2016.",
   phone: "+91-9410085005",
@@ -11,6 +12,9 @@ export const companyInfo = {
     line1: "Plot No. 811, Govind Colony, Tikria Badshah Road",
     line2: "Indore, Madhya Pradesh 452006",
   },
+  // Matches the company's Google Business listing, which pins the exact spot.
+  // (The street address alone geocodes to the wrong neighbourhood.)
+  mapQuery: "USK Pharma, Indore",
   hours: [
     { day: "Monday – Thursday", time: "8:00 AM – 10:00 PM" },
     { day: "Friday", time: "9:00 AM – 7:00 PM" },

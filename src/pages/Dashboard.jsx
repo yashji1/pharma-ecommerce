@@ -1,4 +1,3 @@
-import PageHero from "../components/sections/PageHero";
 import Container from "../components/ui/Container";
 import StatTile from "../components/ui/StatTile";
 import SalesChart from "../components/ui/SalesChart";
@@ -15,14 +14,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Analytics"
-        title="Sales Dashboard"
-        description="A look at how medicine sales have trended over the year."
-      />
-
-      <section className="py-16">
+      <section className="py-10">
         <Container>
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-slate-900">Sales dashboard</h1>
+            <p className="text-sm text-slate-500">How medicine sales have trended over the year.</p>
+          </div>
           <Reveal className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             <StatTile label="Total sales (12 months)" value={formatCompactINR(total)} />
             <StatTile label="Average monthly sales" value={formatCompactINR(Math.round(average))} />

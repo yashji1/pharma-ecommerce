@@ -28,6 +28,7 @@ async function request(path, { method = "GET", body, headers = {} } = {}) {
 export const api = {
   createOrder: (payload) => request("/orders", { method: "POST", body: payload }),
   getOrder: (id) => request(`/orders/${encodeURIComponent(id)}`),
+  checkAdminKey: (adminKey) => request("/admin/session", { headers: { "x-admin-key": adminKey } }),
   listOrders: (adminKey) => request("/admin/orders", { headers: { "x-admin-key": adminKey } }),
   updateOrderStatus: (adminKey, id, status) =>
     request(`/admin/orders/${encodeURIComponent(id)}`, {

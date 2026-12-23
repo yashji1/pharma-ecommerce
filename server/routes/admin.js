@@ -22,6 +22,11 @@ function requireAdmin(req, _res, next) {
 
 router.use(requireAdmin);
 
+// Lets the admin UI check a key before showing admin pages.
+router.get("/session", (_req, res) => {
+  res.json({ ok: true });
+});
+
 router.get("/orders", async (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   const { rows } = await getPool().query(
