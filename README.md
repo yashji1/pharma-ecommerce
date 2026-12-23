@@ -14,14 +14,19 @@ Customers add medicines to a cart and place cash-on-delivery orders, which are s
 
 ## First-time setup
 
-1. Create a free Postgres database at [neon.tech](https://neon.tech) and copy its connection string.
-2. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `ADMIN_API_KEY`.
-3. Create the tables and load the products:
+This repo is linked to the Neon project `dry-mountain-40410852` (config in `neon.ts`).
+
+1. Install the Neon CLI and sign in: `npm i -g neon@latest`, then `neon login`.
+2. Pull the database credentials into `.env.local`: `neon env pull`.
+3. Put `ADMIN_API_KEY` in `.env` (see `.env.example`). Keep it out of `.env.local`, which `neon env pull` rewrites.
+4. Create the tables and load the products:
 
 ```bash
 npm install
 npm run db:setup
 ```
+
+Both `.env` and `.env.local` are git-ignored, and the scripts read both.
 
 Re-run `npm run db:setup` whenever you change `shared/catalog.json` (it updates names and prices; stock is kept).
 
