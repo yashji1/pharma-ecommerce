@@ -8,8 +8,10 @@ import ProductCard from "../components/ui/ProductCard";
 import CategoryIcon from "../components/ui/CategoryIcon";
 import QuantityStepper from "../components/ui/QuantityStepper";
 import AddToCartButton from "../components/ui/AddToCartButton";
+import SaltSummary from "../components/sections/SaltSummary";
 import { useCart } from "../context/CartContext";
 import { products } from "../data/products";
+import { compositionLine, getComposition } from "../data/productInfo";
 import { companyInfo } from "../data/companyInfo";
 import { FREE_SHIPPING_THRESHOLD_PAISE, formatPaise } from "../../shared/pricing.js";
 
@@ -63,6 +65,8 @@ export default function ProductDetail() {
     );
   }
 
+  const composition = getComposition(product.slug);
+
   const relatedProducts = products
     .filter((item) => item.category === product.category && item.id !== product.id)
     .slice(0, 4);
@@ -95,7 +99,29 @@ export default function ProductDetail() {
             <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">
               {product.name}
             </h1>
-            <p className="text-base text-slate-600">{product.description}</p>
+            {composition ? (
+              <div className="w-full space-y-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Composition</p>
+                  <p className="mt-1 text-base font-medium text-slate-800">
+                    {compositionLine(product.slug)}
+                  </p>
+                  {composition.note && <p className="mt-0.5 text-sm text-slate-500">{composition.note}</p>}
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Used for</p>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {composition.uses.map((use) => (
+                      <li key={use} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700">
+                        {use}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <p className="text-base text-slate-600">{product.description}</p>
+            )}
 
             <PurchasePanel key={product.slug} product={product} />
 
@@ -107,6 +133,8 @@ export default function ProductDetail() {
             </a>
           </div>
         </div>
+
+        {composition && <SaltSummary key={product.slug} composition={composition} />}
 
         {relatedProducts.length > 0 && (
           <div className="mt-20">

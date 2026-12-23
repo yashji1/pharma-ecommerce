@@ -5,6 +5,7 @@ import Container from "../components/ui/Container";
 import ProductCard from "../components/ui/ProductCard";
 import Reveal from "../components/ui/Reveal";
 import { categories, products } from "../data/products";
+import { compositionLine } from "../data/productInfo";
 
 export default function Products() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -14,9 +15,10 @@ export default function Products() {
     return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" || product.category === activeCategory;
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
+      const query = search.trim().toLowerCase();
+      const matchesSearch =
+        product.name.toLowerCase().includes(query) ||
+        compositionLine(product.slug, { withStrength: false }).toLowerCase().includes(query);
       return matchesCategory && matchesSearch;
     });
   }, [activeCategory, search]);
@@ -55,7 +57,7 @@ export default function Products() {
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search products..."
+                placeholder="Search by name or salt..."
                 className="w-full rounded-full border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
               />
             </div>
