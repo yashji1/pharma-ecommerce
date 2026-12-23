@@ -1,11 +1,31 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiMenu, FiX, FiPhoneCall } from "react-icons/fi";
+import { FiMenu, FiX, FiPhoneCall, FiShoppingCart } from "react-icons/fi";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
+import { useCart } from "../../context/CartContext";
 import { navLinks } from "../../data/navLinks";
 import { companyInfo } from "../../data/companyInfo";
+
+function CartLink({ onClick }) {
+  const { itemCount } = useCart();
+  return (
+    <NavLink
+      to="/cart"
+      onClick={onClick}
+      aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
+      className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+    >
+      <FiShoppingCart className="h-5 w-5" />
+      {itemCount > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-700 px-1 text-[11px] font-bold text-white">
+          {itemCount > 99 ? "99+" : itemCount}
+        </span>
+      )}
+    </NavLink>
+  );
+}
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,27 +62,28 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-3 md:flex">
           <a
             href={`tel:${companyInfo.phone}`}
-            className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700"
+            className="hidden items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700 lg:flex"
           >
             <FiPhoneCall className="h-4 w-4" />
             {companyInfo.phone}
           </a>
-          <Button to="/contact" size="sm">
-            Contact Us
-          </Button>
+          <CartLink />
         </div>
 
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 md:hidden"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-label="Toggle menu"
-        >
-          {isOpen ? <FiX className="h-6 w-6" /> : <FiMenu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <CartLink onClick={() => setIsOpen(false)} />
+          <button
+            type="button"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+          >
+            {isOpen ? <FiX className="h-6 w-6" /> : <FiMenu className="h-6 w-6" />}
+          </button>
+        </div>
       </Container>
 
       <AnimatePresence>

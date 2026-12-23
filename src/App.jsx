@@ -6,6 +6,10 @@ import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Contact from "./pages/Contact";
 import Dashboard from "./pages/Dashboard";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
+import AdminOrders from "./pages/AdminOrders";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
@@ -18,6 +22,10 @@ export default function App() {
         <Route path="products/:slug" element={<ProductDetail />} />
         <Route path="contact" element={<Contact />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path="order/:id" element={<OrderConfirmation />} />
+        <Route path="admin/orders" element={<AdminOrders />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

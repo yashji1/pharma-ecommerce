@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
-import { FiArrowUpRight } from "react-icons/fi";
 import Badge from "./Badge";
 import CategoryIcon from "./CategoryIcon";
+import AddToCartButton from "./AddToCartButton";
+import { formatPaise } from "../../../shared/pricing.js";
 
 export default function ProductCard({ product }) {
   return (
-    <Link
-      to={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
-    >
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-teal-50">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+      <Link
+        to={`/products/${product.slug}`}
+        className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 to-teal-50"
+      >
         {product.image ? (
           <img
             src={product.image}
@@ -20,18 +21,21 @@ export default function ProductCard({ product }) {
         ) : (
           <CategoryIcon category={product.category} className="h-16 w-16 text-teal-600/70" />
         )}
-      </div>
+      </Link>
 
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-start justify-between gap-2">
-          <Badge>{product.category}</Badge>
-          <FiArrowUpRight className="h-5 w-5 flex-shrink-0 text-slate-300 transition-colors group-hover:text-teal-600" />
-        </div>
-        <h3 className="mt-4 text-lg font-semibold text-slate-900">
+      <div className="flex flex-1 flex-col p-5">
+        <Badge className="self-start">{product.category}</Badge>
+        <Link
+          to={`/products/${product.slug}`}
+          className="mt-3 text-base font-semibold text-slate-900 transition-colors hover:text-teal-700"
+        >
           {product.name}
-        </h3>
-        <p className="mt-2 text-sm text-slate-500">{product.description}</p>
+        </Link>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <p className="text-lg font-bold text-slate-900">{formatPaise(product.pricePaise)}</p>
+          <AddToCartButton slug={product.slug} size="sm" />
+        </div>
       </div>
-    </Link>
+    </div>
   );
 }

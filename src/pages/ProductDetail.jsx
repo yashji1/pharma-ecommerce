@@ -1,12 +1,49 @@
-import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiPhoneCall } from "react-icons/fi";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { FiArrowLeft, FiPhoneCall, FiTruck } from "react-icons/fi";
 import Container from "../components/ui/Container";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import ProductCard from "../components/ui/ProductCard";
 import CategoryIcon from "../components/ui/CategoryIcon";
+import QuantityStepper from "../components/ui/QuantityStepper";
+import AddToCartButton from "../components/ui/AddToCartButton";
+import { useCart } from "../context/CartContext";
 import { products } from "../data/products";
 import { companyInfo } from "../data/companyInfo";
+import { FREE_SHIPPING_THRESHOLD_PAISE, formatPaise } from "../../shared/pricing.js";
+
+function PurchasePanel({ product }) {
+  const [quantity, setQuantity] = useState(1);
+  const { addItem } = useCart();
+  const navigate = useNavigate();
+
+  return (
+    <div className="mt-2 w-full rounded-2xl border border-slate-100 bg-slate-50 p-5">
+      <p className="text-3xl font-bold text-slate-900">{formatPaise(product.pricePaise)}</p>
+      <p className="mt-1 text-xs text-slate-500">Inclusive of all taxes · per pack</p>
+
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <QuantityStepper value={quantity} onChange={setQuantity} />
+        <AddToCartButton slug={product.slug} quantity={quantity} />
+        <Button
+          variant="secondary"
+          onClick={() => {
+            addItem(product.slug, quantity);
+            navigate("/checkout");
+          }}
+        >
+          Buy now
+        </Button>
+      </div>
+
+      <p className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+        <FiTruck className="h-4 w-4 text-teal-600" />
+        Free delivery on orders over {formatPaise(FREE_SHIPPING_THRESHOLD_PAISE)} · Cash on delivery
+      </p>
+    </div>
+  );
+}
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -60,14 +97,14 @@ export default function ProductDetail() {
             </h1>
             <p className="text-base text-slate-600">{product.description}</p>
 
-            <div className="mt-4 flex flex-wrap gap-4">
-              <Button href={`tel:${companyInfo.phone}`}>
-                <FiPhoneCall className="h-4 w-4" /> Enquire Now
-              </Button>
-              <Button to="/contact" variant="secondary">
-                Contact Us
-              </Button>
-            </div>
+            <PurchasePanel key={product.slug} product={product} />
+
+            <a
+              href={`tel:${companyInfo.phone}`}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700"
+            >
+              <FiPhoneCall className="h-4 w-4" /> Questions? Call {companyInfo.phone}
+            </a>
           </div>
         </div>
 

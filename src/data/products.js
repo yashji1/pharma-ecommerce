@@ -1,4 +1,5 @@
-import { slugify } from "../utils/slugify";
+import catalog from "../../shared/catalog.json";
+import { rupeesToPaise } from "../../shared/pricing.js";
 
 import laLaCapsules from "../assets/images/products/la-la-capsules.png";
 import laLaDrops from "../assets/images/products/la-la-drops.png";
@@ -23,46 +24,33 @@ export const categories = [
   "Drops",
 ];
 
-const raw = [
-  { name: "USONAC-SP Tablet", category: "Tablet" },
-  { name: "USONAC-P Tablet", category: "Tablet" },
-  { name: "APIUS Syrup", category: "Syrup" },
-  { name: "RAB-D DSR Capsule", category: "Capsule" },
-  { name: "UTIFER-SR Tablet", category: "Tablet", image: utiferSrTablet },
-  { name: "KOFFCET-D Cough Syrup", category: "Syrup" },
-  { name: "KOFFCET-A Syrup", category: "Syrup" },
-  { name: "REBWIBE 20mg Tablet", category: "Tablet" },
-  { name: "USOKAST-L Tablet", category: "Tablet", image: usokastLTablet },
-  { name: "USOKAST-L Kid Tablet", category: "Tablet", image: usokastLKidTablet },
-  { name: "URSOWIBE 300 Tablet", category: "Tablet" },
-  { name: "RABWIBE-O Tablet", category: "Tablet" },
-  { name: "RABWIBE-L Capsule", category: "Capsule" },
-  { name: "USOGEL-A Suspension", category: "Suspension" },
-  { name: "MESAWIBE Sachet", category: "Sachet" },
-  { name: "RASICA-OZ Suspension", category: "Suspension" },
-  { name: "RASICA-OZ Tablet", category: "Tablet" },
-  { name: "RASICA-OZ Dry Syrup", category: "Syrup" },
-  { name: "L-NINE Tablet", category: "Tablet", image: lNineTablet },
-  { name: "MEFINA PLUS Suspension", category: "Suspension" },
-  { name: "USOSPAS-MF Tablet", category: "Tablet", image: usospasMfTablet },
-  { name: "UCEF-O Tablet", category: "Tablet", image: ucefOTablet },
-  { name: "USOCLAV-LB 625 Tablet", category: "Tablet", image: usoclavLb625Tablet },
-  { name: "LA-LA Capsule", category: "Capsule", image: laLaCapsules },
-  { name: "LA-LA Drops", category: "Drops", image: laLaDrops },
-  { name: "FERTIVA-F Tablet", category: "Tablet", image: fertivaFTablet },
-  { name: "FERTIVA-M Tablet", category: "Tablet", image: fertivaMTablet },
-  { name: "USOVIT Tablet", category: "Tablet", image: usovitTablet },
-];
+const images = {
+  "utifer-sr-tablet": utiferSrTablet,
+  "usokast-l-tablet": usokastLTablet,
+  "usokast-l-kid-tablet": usokastLKidTablet,
+  "l-nine-tablet": lNineTablet,
+  "usospas-mf-tablet": usospasMfTablet,
+  "ucef-o-tablet": ucefOTablet,
+  "usoclav-lb-625-tablet": usoclavLb625Tablet,
+  "la-la-capsule": laLaCapsules,
+  "la-la-drops": laLaDrops,
+  "fertiva-f-tablet": fertivaFTablet,
+  "fertiva-m-tablet": fertivaMTablet,
+  "usovit-tablet": usovitTablet,
+};
 
-export const products = raw.map((item, index) => ({
+export const products = catalog.map((item, index) => ({
   id: index + 1,
-  slug: slugify(item.name),
+  slug: item.slug,
   name: item.name,
   category: item.category,
-  image: item.image ?? null,
+  pricePaise: rupeesToPaise(item.price),
+  image: images[item.slug] ?? null,
   description:
     "A quality-assured pharmaceutical formulation manufactured under strict quality control standards.",
 }));
+
+export const productsBySlug = new Map(products.map((p) => [p.slug, p]));
 
 export const featuredProducts = [
   ...products.filter((p) => p.image),
