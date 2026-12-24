@@ -1,7 +1,7 @@
 import { FiArrowRight, FiShield } from "react-icons/fi";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
-import HeroShowcase from "./HeroShowcase";
+import Hero3D from "../three/Hero3D";
 import { companyInfo, highlights } from "../../data/companyInfo";
 
 export default function Hero() {
@@ -56,7 +56,7 @@ export default function Hero() {
         </div>
 
         <div className="relative hidden lg:block">
-          <HeroShowcase />
+          <Hero3D />
         </div>
       </Container>
     </section>
