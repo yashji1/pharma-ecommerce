@@ -8,14 +8,19 @@ import { useCart } from "../../context/CartContext";
 import { navLinks } from "../../data/navLinks";
 import { companyInfo } from "../../data/companyInfo";
 
-function CartLink({ onClick }) {
+// Pages whose hero is dark, so the transparent header needs light text over it.
+const DARK_HERO_PATHS = new Set(["/"]);
+
+function CartLink({ onClick, light }) {
   const { itemCount } = useCart();
   return (
     <NavLink
       to="/cart"
       onClick={onClick}
       aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
-      className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+      className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+        light ? "text-white hover:bg-white/10" : "text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+      }`}
     >
       <FiShoppingCart className="h-5 w-5" />
       {itemCount > 0 && (
@@ -31,7 +36,9 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
   const { pathname } = useLocation();
-  const overHero = pathname === "/" && !scrolled && !isOpen;
+  const atTop = !scrolled && !isOpen;
+  const light = atTop && DARK_HERO_PATHS.has(pathname);
+  const overHero = light;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -48,7 +55,9 @@ export default function Header() {
 
   const linkClasses = ({ isActive }) =>
     `text-sm font-semibold transition-colors ${
-      isActive ? "text-teal-700" : "text-slate-600 hover:text-teal-700"
+      light
+        ? isActive ? "text-teal-200" : "text-white/80 hover:text-white"
+        : isActive ? "text-teal-700" : "text-slate-600 hover:text-teal-700"
     }`;
 
   return (
@@ -62,7 +71,7 @@ export default function Header() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
             U
           </span>
-          <span className="text-lg font-bold tracking-tight text-slate-900">
+          <span className={`text-lg font-bold tracking-tight transition-colors ${light ? "text-white" : "text-slate-900"}`}>
             {companyInfo.name}
           </span>
         </NavLink>
@@ -78,19 +87,21 @@ export default function Header() {
         <div className="hidden items-center gap-3 md:flex">
           <a
             href={`tel:${companyInfo.phone}`}
-            className="hidden items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700 lg:flex"
+            className={`hidden items-center gap-2 text-sm font-semibold transition-colors lg:flex ${
+              light ? "text-white/80 hover:text-white" : "text-slate-600 hover:text-teal-700"
+            }`}
           >
             <FiPhoneCall className="h-4 w-4" />
             {companyInfo.phone}
           </a>
-          <CartLink />
+          <CartLink light={light} />
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <CartLink onClick={() => setIsOpen(false)} />
+          <CartLink light={light} onClick={() => setIsOpen(false)} />
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700"
+            className={`flex h-10 w-10 items-center justify-center rounded-lg ${light ? "text-white" : "text-slate-700"}`}
             onClick={() => setIsOpen((prev) => !prev)}
             aria-label="Toggle menu"
           >

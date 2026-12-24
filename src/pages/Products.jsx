@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import PageHero from "../components/sections/PageHero";
 import Container from "../components/ui/Container";
@@ -8,7 +9,11 @@ import { categories, products } from "../data/products";
 import { compositionLine } from "../data/productInfo";
 
 export default function Products() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchParams] = useSearchParams();
+  const [activeCategory, setActiveCategory] = useState(() => {
+    const fromLink = searchParams.get("category");
+    return categories.includes(fromLink) ? fromLink : "All";
+  });
   const [search, setSearch] = useState("");
 
   const filteredProducts = useMemo(() => {
