@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Header from "./Header";
 import Footer from "./Footer";
 import ScrollToTop from "./ScrollToTop";
+import HelpWidget from "./HelpWidget";
 
 export default function Layout() {
   const location = useLocation();
@@ -26,6 +27,7 @@ export default function Layout() {
         </AnimatePresence>
       </main>
       <Footer />
+      <HelpWidget />
     </div>
   );
 }

@@ -37,11 +37,7 @@ function useInView(ref) {
   return inView;
 }
 
-const Glow = () => (
-  <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.28)_0%,rgba(45,212,191,0.08)_55%,transparent_72%)]" />
-);
-
-export default function Hero3D() {
+export default function Hero3D({ className = "" }) {
   const ref = useRef(null);
   const inView = useInView(ref);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -49,12 +45,11 @@ export default function Hero3D() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   return (
-    <div ref={ref} className="relative mx-auto aspect-square w-full max-w-[32rem]">
-      <Glow />
+    <div ref={ref} className={className} aria-hidden="true">
       {isDesktop && (
         <SceneErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <div className="absolute inset-0 animate-fade-in-up">
+            <div className="absolute inset-0 animate-[fade-in_1.2s_ease-out_both]">
               <HeroScene animate={inView && !reducedMotion} />
             </div>
           </Suspense>

@@ -1,111 +1,143 @@
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-const TEAL = "#0d9488";
-const MINT = "#5eead4";
-const WHITE = "#f8fafc";
-// Slightly cool off-white so pale capsule halves still read against the white page.
-const CAPSULE_LIGHT = "#dfe7ef";
+// Must match the hero's CSS background so the canvas edge is invisible
+// and distant parts of the helix fade into it.
+export const SCENE_BG = "#e8f8f4";
 
-// One capsule mesh, top half coloured, bottom half white (vertex colours).
-function useCapsuleGeometry(topColor) {
-  return useMemo(() => {
-    const geometry = new THREE.CapsuleGeometry(0.28, 0.7, 8, 24);
-    const top = new THREE.Color(topColor);
-    const bottom = new THREE.Color(CAPSULE_LIGHT);
-    const pos = geometry.attributes.position;
-    const colors = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) {
-      const c = pos.getY(i) >= 0 ? top : bottom;
-      colors.set([c.r, c.g, c.b], i * 3);
-    }
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    return geometry;
-  }, [topColor]);
+const PAIRS = 30;
+const RADIUS = 1.25;
+const LENGTH = 15;
+const TWIST = 0.42;
+
+// Image-based lighting gives the glass something to reflect and refract.
+function Environment() {
+  const gl = useThree((state) => state.gl);
+  const envMap = useMemo(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const texture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    return texture;
+  }, [gl]);
+  useEffect(() => () => envMap.dispose(), [envMap]);
+  return <primitive object={envMap} attach="environment" />;
 }
 
-// Gentle bob + spin for anything floating around the helix.
-function Floating({ children, position, speed = 1, spin = [0.3, 0.4, 0], offset = 0 }) {
+function useGlass(color, attenuation) {
+  return useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color,
+        transmission: 1,
+        thickness: 1.2,
+        roughness: 0.12,
+        ior: 1.33,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        attenuationColor: new THREE.Color(attenuation),
+        attenuationDistance: 2.6,
+        envMapIntensity: 1.1,
+      }),
+    [color, attenuation]
+  );
+}
+
+function strandPoints(phase) {
+  return Array.from({ length: PAIRS }, (_, i) => {
+    const y = -LENGTH / 2 + (i * LENGTH) / (PAIRS - 1);
+    const a = i * TWIST + phase;
+    return new THREE.Vector3(Math.cos(a) * RADIUS, y, Math.sin(a) * RADIUS);
+  });
+}
+
+function GlassHelix() {
   const ref = useRef();
+  const strandGlass = useGlass("#c7f5ea", "#0d9488");
+  const beadGlass = useGlass("#effdf9", "#14b8a6");
+  const rungGlass = useGlass("#f3fdfb", "#5eead4");
+
+  const { a, b, tubeA, tubeB, rungs } = useMemo(() => {
+    const a = strandPoints(0);
+    const b = strandPoints(Math.PI);
+    const tube = (pts) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 260, 0.16, 20, false);
+    const up = new THREE.Vector3(0, 1, 0);
+    const rungs = a.map((p, i) => {
+      const q = b[i];
+      const dir = new THREE.Vector3().subVectors(q, p);
+      return {
+        position: new THREE.Vector3().addVectors(p, q).multiplyScalar(0.5),
+        quaternion: new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize()),
+        length: dir.length(),
+      };
+    });
+    return { a, b, tubeA: tube(a), tubeB: tube(b), rungs };
+  }, []);
+
+  useEffect(() => () => {
+    tubeA.dispose();
+    tubeB.dispose();
+  }, [tubeA, tubeB]);
+
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime * speed + offset;
-    ref.current.position.y = position[1] + Math.sin(t) * 0.18;
-    ref.current.rotation.x += delta * spin[0];
-    ref.current.rotation.y += delta * spin[1];
-    ref.current.rotation.z += delta * spin[2];
+    ref.current.rotation.y += delta * 0.18;
+    ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.15;
   });
+
   return (
-    <group ref={ref} position={position}>
-      {children}
+    <group rotation={[0.25, 0, -0.62]} position={[1.9, -0.55, 0]}>
+      <group ref={ref}>
+        <mesh geometry={tubeA} material={strandGlass} />
+        <mesh geometry={tubeB} material={strandGlass} />
+        {[...a, ...b].map((p, i) => (
+          <mesh key={i} position={p} material={beadGlass}>
+            <sphereGeometry args={[i % 3 === 0 ? 0.36 : 0.27, 32, 32]} />
+          </mesh>
+        ))}
+        {rungs.map((r, i) => (
+          <mesh key={`r${i}`} position={r.position} quaternion={r.quaternion} material={rungGlass}>
+            <cylinderGeometry args={[0.07, 0.07, r.length, 12]} />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
 
-function Capsule({ color, scale = 1, ...props }) {
-  const geometry = useCapsuleGeometry(color);
-  return (
-    <Floating {...props}>
-      <mesh geometry={geometry} scale={scale}>
-        <meshStandardMaterial vertexColors roughness={0.25} metalness={0.05} />
-      </mesh>
-    </Floating>
-  );
-}
+// Small glass droplets drifting at different depths add parallax.
+const DROPLETS = [
+  { p: [-1.2, 2.4, -3], r: 0.35, s: 0.5 },
+  { p: [4.8, 2.8, -1], r: 0.25, s: 0.7 },
+  { p: [3.6, -3, 1.5], r: 0.45, s: 0.4 },
+  { p: [-0.4, -2.6, 0.5], r: 0.2, s: 0.9 },
+  { p: [6.2, -0.6, -4], r: 0.6, s: 0.3 },
+];
 
-function Tablet({ scale = 1, spin = [0.12, 0.2, 0.05], ...props }) {
-  return (
-    <Floating spin={spin} {...props}>
-      <mesh scale={scale} rotation={[Math.PI / 2.6, 0.3, 0]}>
-        <cylinderGeometry args={[0.34, 0.34, 0.13, 40]} />
-        <meshStandardMaterial color={WHITE} roughness={0.3} />
-      </mesh>
-    </Floating>
-  );
-}
-
-function DnaHelix() {
-  const ref = useRef();
-  const pairs = 22;
-  const radius = 0.95;
-  const height = 4.6;
-
-  useFrame((_, delta) => {
-    ref.current.rotation.y += delta * 0.35;
+function Droplets() {
+  const glass = useGlass("#d5f5ee", "#2dd4bf");
+  const refs = useRef([]);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    refs.current.forEach((m, i) => {
+      const d = DROPLETS[i];
+      m.position.y = d.p[1] + Math.sin(t * d.s + i) * 0.3;
+      m.position.x = d.p[0] + Math.cos(t * d.s * 0.7 + i) * 0.15;
+    });
   });
-
-  return (
-    <group ref={ref} rotation={[0, 0, 0.35]}>
-      {Array.from({ length: pairs }, (_, i) => {
-        const y = -height / 2 + (i * height) / (pairs - 1);
-        return (
-          <group key={i} position={[0, y, 0]} rotation={[0, i * 0.45, 0]}>
-            <mesh position={[radius, 0, 0]}>
-              <sphereGeometry args={[0.13, 20, 20]} />
-              <meshStandardMaterial color={TEAL} roughness={0.3} />
-            </mesh>
-            <mesh position={[-radius, 0, 0]}>
-              <sphereGeometry args={[0.13, 20, 20]} />
-              <meshStandardMaterial color={MINT} roughness={0.3} />
-            </mesh>
-            <mesh rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.03, 0.03, radius * 2, 8]} />
-              <meshStandardMaterial color="#ccfbf1" roughness={0.6} />
-            </mesh>
-          </group>
-        );
-      })}
-    </group>
-  );
+  return DROPLETS.map((d, i) => (
+    <mesh key={i} ref={(m) => (refs.current[i] = m)} position={d.p} material={glass}>
+      <sphereGeometry args={[d.r, 32, 32]} />
+    </mesh>
+  ));
 }
 
-// Tilts the whole scene a little toward the pointer.
 function Parallax({ children }) {
   const ref = useRef();
   useFrame((state) => {
     const { x, y } = state.pointer;
-    ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, x * 0.3, 0.05);
-    ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, -y * 0.2, 0.05);
+    ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, x * 0.12, 0.04);
+    ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, -y * 0.08, 0.04);
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -113,28 +145,22 @@ function Parallax({ children }) {
 export default function HeroScene({ animate = true }) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 9.5], fov: 40 }}
-      dpr={[1, 2]}
-      gl={{ alpha: true, antialias: true }}
+      camera={{ position: [0, 0, 9], fov: 45 }}
+      dpr={[1, 1.5]}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
       frameloop={animate ? "always" : "demand"}
-      aria-label="Animated 3D illustration of a DNA helix with floating capsules and tablets"
-      role="img"
+      aria-hidden="true"
     >
-      <ambientLight intensity={0.7} />
-      <hemisphereLight args={["#ffffff", "#99f6e4", 0.6]} />
-      <directionalLight position={[4, 5, 5]} intensity={1.6} />
-      <directionalLight position={[-5, -2, 2]} intensity={0.5} color={MINT} />
+      <color attach="background" args={[SCENE_BG]} />
+      <fog attach="fog" args={[SCENE_BG, 7, 17]} />
+      <Environment />
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[5, 6, 4]} intensity={1.4} />
+      <pointLight position={[-3, -2, 4]} intensity={18} color="#5eead4" />
 
       <Parallax>
-        <DnaHelix />
-        <Capsule color={TEAL} position={[-1.9, 1.6, 0.4]} speed={0.9} spin={[0.4, 0.2, 0.3]} />
-        <Capsule color="#0ea5e9" position={[2.0, 1.3, -0.3]} speed={1.1} offset={1.2} scale={0.85} />
-        <Capsule color={TEAL} position={[1.8, -1.7, 0.6]} speed={0.8} offset={2.4} spin={[0.2, 0.5, 0.1]} />
-        <Capsule color="#f59e0b" position={[-2.0, -1.4, -0.5]} speed={1.2} offset={3.1} scale={0.75} />
-        <Tablet position={[-1.1, 2.4, -0.8]} speed={1} offset={0.6} scale={0.9} />
-        <Tablet position={[2.2, 0, 0.8]} speed={0.7} offset={1.9} scale={0.75} />
-        <Tablet position={[-2.2, 0.1, 0.9]} speed={1.3} offset={2.7} scale={0.7} />
-        <Tablet position={[0.8, -2.5, -0.6]} speed={0.9} offset={4} scale={0.85} />
+        <GlassHelix />
+        <Droplets />
       </Parallax>
     </Canvas>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiMenu, FiX, FiPhoneCall, FiShoppingCart } from "react-icons/fi";
 import Container from "../ui/Container";
@@ -29,6 +29,15 @@ function CartLink({ onClick }) {
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
+  const { pathname } = useLocation();
+  const overHero = pathname === "/" && !scrolled && !isOpen;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -43,7 +52,11 @@ export default function Header() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur">
+    <header
+      className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
+        overHero ? "border-transparent bg-transparent" : "border-slate-100 bg-white/90 backdrop-blur"
+      }`}
+    >
       <Container className="flex h-18 items-center justify-between py-4">
         <NavLink to="/" className="group flex items-center gap-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
